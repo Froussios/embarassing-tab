@@ -58,7 +58,7 @@ window.TIERS = {
   },
 
   nsfw: {
-    label: "Porn (not really)",
+    label: "Porn",
     tag: "Embarrassing everywhere, in every way",
     entries: [
       { t: "🔞 Hot Wet Buns Getting Glazed - FULL VIDEO", i: "🍑", h: "Sticky cinnamon buns", b: "Roll out an enriched dough, spread with butter, brown sugar and cinnamon, roll it up and slice into 12. Prove for an hour, bake at 180°C for 25 minutes, then brush with a glaze of icing sugar and milk while warm." },

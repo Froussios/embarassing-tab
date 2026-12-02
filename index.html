@@ -9,11 +9,11 @@
 <style>
   :root {
     --bg: #f6f1e7; --card: #fffdf8; --ink: #2b2620; --muted: #7a6f62;
-    --accent: #3f7a5a; --line: #e4dccd; --bait: #b3261e;
+    --accent: #3f7a5a; --line: #e4dccd;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1d1a16; --card: #26221c; --ink: #efe8dc; --muted: #a89c8b;
-            --accent: #7cc39b; --line: #3a342b; --bait: #ff8a80; }
+            --accent: #7cc39b; --line: #3a342b; }
   }
   * { box-sizing: border-box; }
   body {
@@ -23,11 +23,6 @@
     padding: 32px 16px;
   }
   main { width: 100%; max-width: 640px; }
-  .bait {
-    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; color: var(--muted);
-    border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 24px;
-  }
-  .bait b { color: var(--bait); font-weight: 600; word-break: break-word; }
   article {
     background: var(--card); border: 1px solid var(--line); border-radius: 16px;
     padding: 28px 28px 24px; box-shadow: 0 1px 0 var(--line);
@@ -35,9 +30,6 @@
   .emoji { font-size: 44px; line-height: 1; }
   h1 { font-size: 28px; line-height: 1.25; margin: 12px 0 12px; }
   article p { margin: 0; }
-  .verdict {
-    margin-top: 20px; font: 13px ui-sans-serif, system-ui, sans-serif; color: var(--accent);
-  }
   nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; justify-content: center; }
   button {
     font: 14px ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--card);
@@ -45,20 +37,16 @@
   }
   button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   button.again { border-color: var(--accent); color: var(--accent); }
-  footer { margin-top: 28px; font: 12px ui-sans-serif, system-ui, sans-serif; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
 <main>
-  <div class="bait">Your tab currently says: <b id="baitTitle"></b></div>
   <article>
     <div class="emoji" id="emoji"></div>
     <h1 id="heading"></h1>
     <p id="body"></p>
-    <div class="verdict">✓ Completely innocent. You may now leave this tab open in front of anyone.</div>
   </article>
   <nav id="tiers"></nav>
-  <footer>Embarrassing Tab. The title is bait. The content is a tea recipe, give or take.</footer>
 </main>
 <script src="titles.js"></script>
 <script>
@@ -80,7 +68,7 @@
     last = e;
     document.title = e.t;
     document.getElementById("favicon").href = favicon(e.i);
-    document.getElementById("baitTitle").textContent = e.t;
+    console.log("Tab title:", e.t);
     document.getElementById("emoji").textContent = e.i;
     document.getElementById("heading").textContent = e.h;
     document.getElementById("body").textContent = e.b;
@@ -101,7 +89,6 @@
     for (const t of order) {
       const b = document.createElement("button");
       b.textContent = TIERS[t].label;
-      b.title = TIERS[t].tag;
       b.setAttribute("aria-pressed", String(t === tier));
       b.onclick = () => setTier(t);
       nav.appendChild(b);
