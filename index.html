@@ -6,55 +6,89 @@
 <meta name="robots" content="noindex">
 <title>Loading…</title>
 <link rel="icon" id="favicon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f6f1e7; --card: #fffdf8; --ink: #2b2620; --muted: #7a6f62;
-    --accent: #3f7a5a; --line: #e4dccd;
-  }
+  /* One flat pastel per load; ink is used for text and controls alike. */
+  :root, [data-palette="mint"]  { --paper: #D9F2E1; --ink: #0E3B2C; }
+  [data-palette="butter"]       { --paper: #FFEFA8; --ink: #4A3000; }
+  [data-palette="sky"]          { --paper: #D6E8FF; --ink: #0F2A5C; }
+  [data-palette="blush"]        { --paper: #FFDCE4; --ink: #5A1426; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1d1a16; --card: #26221c; --ink: #efe8dc; --muted: #a89c8b;
-            --accent: #7cc39b; --line: #3a342b; }
+    :root, [data-palette="mint"] { --paper: #0F2A20; --ink: #C9EFD7; }
+    [data-palette="butter"]      { --paper: #2E2408; --ink: #FFE89A; }
+    [data-palette="sky"]         { --paper: #0E1E3D; --ink: #CFE2FF; }
+    [data-palette="blush"]       { --paper: #33121B; --ink: #FFD3DD; }
   }
+
   * { box-sizing: border-box; }
+  html { background: var(--paper); }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.6 Georgia, "Iowan Old Style", serif;
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 32px 16px;
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    background: var(--paper); color: var(--ink);
+    font: 400 1.25rem/1.6 "Atkinson Hyperlegible", system-ui, sans-serif;
+    display: grid; grid-template-rows: 1fr auto;
+    padding: clamp(24px, 6vw, 72px) clamp(16px, 7vw, 96px) 24px;
   }
-  main { width: 100%; max-width: 640px; }
-  article {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 28px 28px 24px; box-shadow: 0 1px 0 var(--line);
+  main { align-self: center; max-width: 1100px; }
+
+  .sticker {
+    display: inline-block; font-size: clamp(64px, 11vw, 120px); line-height: 1;
+    transform: rotate(-8deg); margin-bottom: 0.2em;
   }
-  .emoji { font-size: 44px; line-height: 1; }
-  h1 { font-size: 28px; line-height: 1.25; margin: 12px 0 12px; }
-  article p { margin: 0; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; justify-content: center; }
+  h1 {
+    font-family: "Young Serif", Georgia, serif; font-weight: 400;
+    font-size: clamp(2.6rem, 8.5vw, 7rem); line-height: 1.02; letter-spacing: -0.02em;
+    margin: 0 0 0.45em; max-width: 14ch; text-wrap: balance;
+  }
+  p { margin: 0; max-width: 60ch; text-wrap: pretty; }
+
+  nav {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px;
+    font-size: 0.95rem; margin-top: 48px;
+  }
+  .tiers { display: flex; gap: 4px; flex-wrap: wrap; }
   button {
-    font: 14px ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--card);
-    border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    font: inherit; color: var(--ink); background: none; cursor: pointer;
+    border: 0; border-radius: 999px; padding: 6px 12px;
   }
-  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  button.again { border-color: var(--accent); color: var(--accent); }
+  .tiers button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .tiers button:not([aria-pressed="true"]):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .again { border: 1.5px solid var(--ink); font-weight: 700; margin-left: auto; }
+  .again:hover { background: var(--ink); color: var(--paper); }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  @media (max-width: 560px) {
+    .again { margin-left: 0; }
+    body { font-size: 1.125rem; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <article>
-    <div class="emoji" id="emoji"></div>
-    <h1 id="heading"></h1>
-    <p id="body"></p>
-  </article>
-  <nav id="tiers"></nav>
+  <div class="sticker" id="emoji" aria-hidden="true"></div>
+  <h1 id="heading"></h1>
+  <p id="body"></p>
 </main>
+<nav aria-label="Tier">
+  <div class="tiers" id="tiers"></div>
+  <button class="again" id="again" type="button">Another one</button>
+</nav>
 <script src="titles.js"></script>
 <script>
 (function () {
   const order = ["kid", "sfw", "nsfw"];
+  const palettes = ["mint", "butter", "sky", "blush"];
   const params = new URLSearchParams(location.search);
   let tier = order.includes(params.get("tier")) ? params.get("tier") : "sfw";
-  let last = null;
+  let last = null, lastPalette = null;
+
+  const rand = (list, avoid) => {
+    let x;
+    do { x = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && x === avoid);
+    return x;
+  };
 
   function favicon(emoji) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${emoji}</text></svg>`;
@@ -62,16 +96,15 @@
   }
 
   function pick() {
-    const list = TIERS[tier].entries;
-    let e;
-    do { e = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && e === last);
-    last = e;
+    const e = last = rand(TIERS[tier].entries, last);
+    lastPalette = rand(palettes, lastPalette);
+    document.documentElement.dataset.palette = lastPalette;
     document.title = e.t;
     document.getElementById("favicon").href = favicon(e.i);
-    console.log("Tab title:", e.t);
     document.getElementById("emoji").textContent = e.i;
     document.getElementById("heading").textContent = e.h;
     document.getElementById("body").textContent = e.b;
+    console.log("Tab title:", e.t);
   }
 
   function setTier(t) {
@@ -79,28 +112,24 @@
     const url = new URL(location.href);
     url.searchParams.set("tier", t);
     history.replaceState(null, "", url);
-    renderNav();
+    renderTiers();
     pick();
   }
 
-  function renderNav() {
-    const nav = document.getElementById("tiers");
-    nav.replaceChildren();
-    for (const t of order) {
+  function renderTiers() {
+    const box = document.getElementById("tiers");
+    box.replaceChildren(...order.map(t => {
       const b = document.createElement("button");
+      b.type = "button";
       b.textContent = TIERS[t].label;
       b.setAttribute("aria-pressed", String(t === tier));
       b.onclick = () => setTier(t);
-      nav.appendChild(b);
-    }
-    const again = document.createElement("button");
-    again.className = "again";
-    again.textContent = "↻ Another one";
-    again.onclick = pick;
-    nav.appendChild(again);
+      return b;
+    }));
   }
 
-  renderNav();
+  document.getElementById("again").onclick = pick;
+  renderTiers();
   pick();
 })();
 </script>
