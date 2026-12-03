@@ -75,6 +75,7 @@
   <div class="tiers" id="tiers"></div>
   <button class="again" id="again" type="button">Another one</button>
 </nav>
+<script src="favicons.js"></script>
 <script src="titles.js"></script>
 <script>
 (function () {
@@ -90,17 +91,13 @@
     return x;
   };
 
-  function favicon(emoji) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${emoji}</text></svg>`;
-    return "data:image/svg+xml," + encodeURIComponent(svg);
-  }
 
   function pick() {
     const e = last = rand(TIERS[tier].entries, last);
     lastPalette = rand(palettes, lastPalette);
     document.documentElement.dataset.palette = lastPalette;
     document.title = e.t;
-    document.getElementById("favicon").href = favicon(e.i);
+    document.getElementById("favicon").href = faviconHref(e.f);
     document.getElementById("emoji").textContent = e.i;
     document.getElementById("heading").textContent = e.h;
     document.getElementById("body").textContent = e.b;
